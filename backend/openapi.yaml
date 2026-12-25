@@ -1,0 +1,114 @@
+openapi: 3.0.3
+
+info:
+  title: KantekMu API
+  version: 0.1.0
+  description: |
+    Kontrak HTTP untuk backend KantekMu (Express + PostgreSQL).
+
+    **Status saat ini**
+
+    Supabase adalah satu-satunya backend data dan autentikasi KantekMu:
+    Auth, PostgreSQL, Storage, dan Realtime semuanya lewat Supabase. Server
+    Express ini hanya berisi tooling operasional: dokumentasi (Swagger),
+    health check database, dan skrip migrasi/backup berbasis `DATABASE_URL`.
+
+    **Konvensi error**
+
+    Semua respons gagal memakai bentuk `{ "message": string }` tanpa field
+    tambahan. Status code mengikuti makna HTTP standar.
+
+    **Tanpa autentikasi**
+
+    Endpoint di sini bersifat operasional dan tidak menyimpan data pengguna,
+    sehingga tidak memerlukan token. Akses data aplikasi diatur RLS Supabase.
+  contact:
+    name: Tim KantekMu
+
+servers:
+  - url: http://localhost:3000
+    description: Development lokal
+  - url: http://127.0.0.1:3000
+    description: Development lokal (loopback)
+
+tags:
+  - name: System
+    description: Informasi server dan health check
+
+paths:
+  /:
+    get:
+      tags: [System]
+      summary: Cek server berjalan
+      description: Endpoint termurah untuk memastikan proses Express hidup.
+      operationId: getRoot
+      responses:
+        "200":
+          description: Server aktif
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+              example:
+                message: KantekMu API berjalan
+
+  /health/db:
+    get:
+      tags: [System]
+      summary: Uji koneksi ke PostgreSQL
+      description: |
+        Menjalankan `SELECT NOW()` melalui connection pool. Berguna setelah
+        rotasi password database atau perubahan `DATABASE_URL`, karena
+        kegagalan terhubung akan muncul di sini lebih cepat daripada di
+        endpoint bisnis.
+      operationId: getHealthDb
+      responses:
+        "200":
+          description: Database terhubung
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthDbResponse"
+              example:
+                message: Database terhubung
+                serverTime: "2026-12-06T10:15:30.000Z"
+        "500":
+          description: Database tidak dapat dihubungi
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                message: Gagal terhubung ke database
+
+components:
+  schemas:
+    ErrorResponse:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+          description: Pesan yang aman ditampilkan ke pengguna
+          example: Terjadi kesalahan pada server.
+
+    MessageResponse:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+          example: KantekMu API berjalan
+
+    HealthDbResponse:
+      type: object
+      required: [message, serverTime]
+      properties:
+        message:
+          type: string
+          example: Database terhubung
+        serverTime:
+          type: string
+          format: date-time
+          description: Hasil `SELECT NOW()` dari PostgreSQL
+          example: "2026-12-06T10:15:30.000Z"

@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<title>KantekMu — Dokumen Demo Modul 5</title>
+<style>
+  :root {
+    --ink: #1f2937;
+    --muted: #6b7280;
+    --line: #d1d5db;
+    --soft: #f3f4f6;
+    --accent: #c2410c;
+    --accent-soft: #ffedd5;
+    --green: #047857;
+    --green-soft: #d1fae5;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    color: var(--ink);
+    font-size: 11.5pt;
+    line-height: 1.55;
+    background: #e5e7eb;
+  }
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    padding: 18mm 16mm 16mm;
+    margin: 0 auto 8mm;
+    background: #fff;
+    position: relative;
+    page-break-after: always;
+  }
+  .page:last-child { page-break-after: auto; }
+  .footer {
+    position: absolute;
+    left: 16mm;
+    right: 16mm;
+    bottom: 8mm;
+    padding-top: 4mm;
+    border-top: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    color: var(--muted);
+    font-size: 9pt;
+  }
+  h1 { font-size: 25pt; line-height: 1.15; margin: 0 0 4mm; letter-spacing: -0.5pt; }
+  h2 {
+    font-size: 15pt;
+    margin: 0 0 4mm;
+    padding-bottom: 2mm;
+    border-bottom: 2px solid var(--accent);
+    color: var(--accent);
+  }
+  h3 { font-size: 11.5pt; margin: 5mm 0 2mm; }
+  p { margin: 0 0 3mm; }
+  ul, ol { margin: 0 0 3mm; padding-left: 5mm; }
+  li { margin-bottom: 1.5mm; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 4mm; font-size: 10pt; }
+  th, td { border: 1px solid var(--line); padding: 2mm 2.5mm; text-align: left; vertical-align: top; }
+  th { background: var(--soft); font-weight: 700; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 9.5pt; background: var(--soft); padding: 0.4mm 1.2mm; border-radius: 2px; }
+  .cover { display: flex; flex-direction: column; justify-content: center; }
+  .cover .brand {
+    display: inline-flex; align-items: center; gap: 3mm;
+    font-weight: 800; font-size: 13pt; color: var(--accent);
+    letter-spacing: 0.5pt; margin-bottom: 10mm;
+  }
+  .cover .brand span {
+    width: 11mm; height: 11mm; border-radius: 3mm; background: var(--accent);
+    color: #fff; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 17pt;
+  }
+  .cover .subtitle { font-size: 13pt; color: var(--muted); margin-bottom: 12mm; max-width: 150mm; }
+  .cover .meta { border-top: 1px solid var(--line); padding-top: 6mm; font-size: 10.5pt; }
+  .cover .meta div { display: flex; gap: 4mm; margin-bottom: 2mm; }
+  .cover .meta b { width: 42mm; color: var(--muted); font-weight: 600; }
+  .note {
+    background: var(--accent-soft); border-left: 3px solid var(--accent);
+    padding: 3mm 4mm; border-radius: 0 2mm 2mm 0; margin: 0 0 4mm; font-size: 10pt;
+  }
+  .ok {
+    background: var(--green-soft); border-left: 3px solid var(--green);
+    padding: 3mm 4mm; border-radius: 0 2mm 2mm 0; margin: 0 0 4mm; font-size: 10pt;
+  }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+  .card { border: 1px solid var(--line); border-radius: 2mm; padding: 3.5mm; }
+  .card h3 { margin-top: 0; color: var(--accent); }
+  .flow { display: flex; align-items: stretch; gap: 2mm; margin: 3mm 0 5mm; }
+  .flow .step {
+    flex: 1; border: 1px solid var(--line); border-radius: 2mm;
+    padding: 3mm 2.5mm; font-size: 9.5pt; background: #fff;
+  }
+  .flow .step b { display: block; color: var(--accent); font-size: 10pt; margin-bottom: 1.5mm; }
+  .flow .arrow { align-self: center; color: var(--muted); font-size: 13pt; }
+  .timeline td:first-child { width: 24mm; font-weight: 700; color: var(--accent); white-space: nowrap; }
+  .small { font-size: 9.5pt; color: var(--muted); }
+  .pill {
+    display: inline-block; border-radius: 999px; padding: 0.5mm 2.5mm;
+    font-size: 8.5pt; font-weight: 700; background: var(--accent-soft); color: var(--accent);
+  }
+  .pill.green { background: var(--green-soft); color: var(--green); }
+  .q { font-weight: 700; margin: 4mm 0 1mm; }
+  .a { margin: 0 0 1mm; padding-left: 4mm; border-left: 2px solid var(--line); color: #374151; }
+  @page { size: A4; margin: 0; }
+  @media print {
+    body { background: #fff; }
+    .page { margin: 0; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 1. COVER -->
+<section class="page cover">
+  <div class="brand"><span>K</span> KANTEKMU</div>
+  <h1>Pemesanan Kantin Kampus<br />dengan QR Meja dan QRIS</h1>
+  <p class="subtitle">
+    Dokumen demo Modul 5 — Device Access. Arsitektur Supabase, alur pemesanan,
+    pemetaan rubrik, skrip demo lima menit, dan daftar pertanyaan asistensi.
+  </p>
+  <div class="meta">
+    <div><b>Mata kuliah</b><span>Pemrograman Mobile</span></div>
+    <div><b>Modul</b><span>5 — Device Access</span></div>
+    <div><b>Teknologi</b><span>Expo SDK 58, React Native 0.88, Supabase</span></div>
+    <div><b>Anggota</b><span>&lt;isi nama dan NIM&gt;</span></div>
+    <div><b>Tanggal</b><span>&lt;isi tanggal demo&gt;</span></div>
+  </div>
+  <div class="footer"><span>KantekMu</span><span>Halaman 1</span></div>
+</section>
+
+<!-- 2. RINGKASAN & ARSITEKTUR -->
+<section class="page">
+  <h2>1. Ringkasan dan arsitektur</h2>
+  <p>
+    KantekMu menghubungkan mahasiswa, dosen, dan pemilik warung di kantin
+    kampus. Customer memindai QR di meja, memesan dari beberapa warung dalam
+    satu keranjang, lalu membayar lewat QRIS milik masing-masing warung. Owner
+    menerima pesanan secara realtime, mengubah status, dan mengonfirmasi
+    pembayaran.
+  </p>
+
+  <h3>Supabase sebagai satu-satunya backend</h3>
+  <table>
+    <tr><th>Kebutuhan</th><th>Layanan</th><th>Alasan</th></tr>
+    <tr><td>Autentikasi</td><td>Supabase Auth</td><td>Sesi aman, token diperbarui otomatis, tidak perlu server auth sendiri.</td></tr>
+    <tr><td>Data warung, menu, pesanan</td><td>PostgreSQL + RLS</td><td>Aturan akses melekat di database, bukan hanya di UI.</td></tr>
+    <tr><td>Foto warung, menu, QRIS</td><td>Storage (bucket publik)</td><td>Gambar bisa tampil tanpa login; penulisan dibatasi folder owner.</td></tr>
+    <tr><td>Notifikasi pesanan baru</td><td>Realtime</td><td>Owner menerima event INSERT tanpa polling.</td></tr>
+    <tr><td>Checkout atomik</td><td>RPC <code>place_order</code></td><td>Harga dari database, satu keranjang dipecah per warung dalam satu transaksi.</td></tr>
+  </table>
+
+  <p>
+    Folder <code>backend/</code> hanya berisi tooling: dokumentasi OpenAPI,
+    health check database, serta skrip migrasi dan backup. Aplikasi mobile
+    tidak pernah memanggil API Express untuk data.
+  </p>
+
+  <h3>Lapisan kode</h3>
+  <div class="grid">
+    <div class="card">
+      <h3>UI (rute)</h3>
+      <p class="small"><code>src/app</code> — layar customer dan owner. Tidak menyimpan aturan bisnis; memanggil provider/domain.</p>
+    </div>
+    <div class="card">
+      <h3>Domain</h3>
+      <p class="small"><code>src/features</code> — API Supabase, provider, parsing QR, upload aset, generator PDF. Satu sumber kebenaran per fitur.</p>
+    </div>
+    <div class="card">
+      <h3>Auth &amp; guard</h3>
+      <p class="small"><code>AuthContext</code> + <code>useProtectedRoute</code> — role dibaca dari tabel <code>profiles</code>, bukan metadata yang bisa diubah user.</p>
+    </div>
+    <div class="card">
+      <h3>Database</h3>
+      <p class="small">RLS memfilter baris per user/owner. Customer hanya melihat pesanannya; owner hanya pesanan yang memuat menu warungnya.</p>
+    </div>
+  </div>
+
+  <div class="note">
+    <b>Kenapa berlapis?</b> Perubahan aturan (misalnya harga dari server atau
+    filter meja) cukup dilakukan di satu file domain, tanpa menyentuh layar.
+    Ini juga jawaban utama untuk pertanyaan “modifikasi live” saat asistensi.
+  </div>
+  <div class="footer"><span>KantekMu — Modul 5</span><span>Halaman 2</span></div>
+</section>
+
+<!-- 3. ALUR CUSTOMER -->
+<section class="page">
+  <h2>2. Alur logika customer</h2>
+
+  <div class="flow">
+    <div class="step"><b>1. Scan QR</b>Kamera membaca <code>KANTEKMU:TABLE:&lt;kode&gt;</code>. Parser toleran menerima QR lama/URL.</div>
+    <div class="arrow">→</div>
+    <div class="step"><b>2. Resolve meja</b>Kode dicocokkan ke tabel <code>tables</code>. Kode palsu ditolak, bukan ditebak.</div>
+    <div class="arrow">→</div>
+    <div class="step"><b>3. Pilih menu</b>Menu aktif dari satu atau beberapa warung masuk ke keranjang.</div>
+    <div class="arrow">→</div>
+    <div class="step"><b>4. Checkout</b>RPC <code>place_order</code> memvalidasi harga dan memecah keranjang per warung.</div>
+  </div>
+
+  <h3>Detail yang menentukan nilai</h3>
+  <ul>
+    <li><b>Kamera asli, bukan simulasi.</b> <code>expo-camera</code> dengan <code>CameraView</code> dan <code>onBarcodeScanned</code>; hasil scan dikunci agar tidak terbaca berulang.</li>
+    <li><b>Validasi akhir di database.</b> QR hanya membawa kode; meja yang sah ditentukan oleh query <code>resolveTableByCode</code>. QR buatan sendiri tidak bisa dipakai.</li>
+    <li><b>Meja dan keranjang per akun.</b> Disimpan di SecureStore, jadi bertahan setelah logout/restart. Satu meja boleh dipakai berkali-kali; empat orang di meja yang sama membuat pesanan terpisah.</li>
+    <li><b>Pindah meja.</b> Jika keranjang berisi lalu customer scan meja lain, muncul konfirmasi dan keranjang dikosongkan agar pesanan tidak tercampur.</li>
+    <li><b>Harga tidak dari client.</b> RPC mengambil <code>price</code> dari <code>menu_items</code>; total dihitung ulang di database.</li>
+  </ul>
+
+  <h3>Checkout dalam satu transaksi</h3>
+  <p>
+    Satu keranjang bisa berisi menu dari dua warung. RPC membuat
+    <b>satu baris <code>orders</code> per warung</b>, lalu menyalin item beserta
+    harga saat itu. Pembayaran dibuat dengan status <code>pending</code> dan
+    melekat ke order/warung masing-masing.
+  </p>
+
+  <h3>Pembayaran QRIS statis</h3>
+  <ul>
+    <li>Owner mengunggah gambar QRIS miliknya di tab Profil (galeri atau kamera).</li>
+    <li>Customer melihat gambar QRIS warung di keranjang dan halaman pesanan.</li>
+    <li>Status tetap <b>menunggu konfirmasi owner</b>; customer tidak punya izin mengubah payment.</li>
+    <li>Owner menandai lunas setelah dana diterima. RLS memastikan hanya owner warung terkait yang bisa melakukannya.</li>
+  </ul>
+
+  <div class="ok">
+    <b>Bukti cepat:</b> gambar QRIS diambil dari relasi
+    <code>orders → order_items → menu_items → stalls</code>, sehingga customer
+    selalu melihat QRIS warung yang benar meski satu checkout berisi dua warung.
+  </div>
+  <div class="footer"><span>KantekMu — Modul 5</span><span>Halaman 3</span></div>
+</section>
+
+<!-- 4. ALUR OWNER & KEAMANAN -->
+<section class="page">
+  <h2>3. Alur owner, realtime, dan keamanan data</h2>
+
+  <h3>Pesanan masuk</h3>
+  <ol>
+    <li>Owner membuka tab <b>Pesanan</b>. Provider berlangganan event INSERT pada <code>order_items</code>.</li>
+    <li>Event memicu refetch daftar pesanan (bukan menyusun state dari payload), supaya nama menu dan meja selalu benar.</li>
+    <li>Jika ada <code>order_items.id</code> baru, aplikasi memutar <b>ding</b> dan menampilkan badge. Perubahan status saja tidak membunyikan ding.</li>
+    <li>Pull-to-refresh menjadi fallback jika koneksi realtime terputus.</li>
+  </ol>
+
+  <h3>Device access lain</h3>
+  <table>
+    <tr><th>Library</th><th>Dipakai untuk</th><th>Detail implementasi</th></tr>
+    <tr><td><code>expo-camera</code></td><td>Scan QR meja</td><td>Izin kamera berbahasa Indonesia, mikrofon dimatikan.</td></tr>
+    <tr><td><code>expo-image-picker</code></td><td>Foto menu, foto warung, QRIS</td><td>Dua sumber: galeri dan kamera; hasil diedit dengan rasio 4:3 atau 1:1.</td></tr>
+    <tr><td><code>expo-image-manipulator</code></td><td>Kompres sebelum upload</td><td>Foto JPEG kualitas 0,75; QRIS PNG lossless agar tetap tajam.</td></tr>
+    <tr><td><code>expo-audio</code></td><td>Ding pesanan baru</td><td>Aset lokal; diputar hanya untuk id pesanan baru.</td></tr>
+    <tr><td><code>expo-print</code> + <code>expo-sharing</code></td><td>PDF QR meja</td><td>Satu QR per halaman A4, lalu dibagikan ke WhatsApp.</td></tr>
+    <tr><td><code>expo-brightness</code> + <code>expo-keep-awake</code></td><td>Layar QR</td><td>Terang maksimum dan layar tidak tidur; nilai awal dipulihkan saat keluar.</td></tr>
+  </table>
+
+  <h3>Keamanan yang bisa ditunjukkan</h3>
+  <ul>
+    <li>Role diambil dari <code>public.profiles</code>. Mengubah <code>user_metadata.role</code> di client tidak menaikkan hak akses.</li>
+    <li>RLS: customer lain tidak melihat pesanan; owner B tidak melihat atau mengubah pesanan/QRIS warung A.</li>
+    <li>Storage: policy mensyaratkan folder kedua sama dengan <code>auth.uid()</code>, sehingga owner tidak bisa menulis ke folder owner lain.</li>
+    <li>Customer tidak bisa mengubah status pembayaran; hanya owner yang boleh.</li>
+    <li>Harga dan total pesanan selalu berasal dari database.</li>
+  </ul>
+
+  <div class="note">
+    <b>Jangan tunjukkan kredensial.</b> Password database dan service role key
+    tidak ada di repo maupun di layar demo. Anon key aman karena RLS yang
+    membatasi data.
+  </div>
+  <div class="footer"><span>KantekMu — Modul 5</span><span>Halaman 4</span></div>
+</section>
+
+<!-- 5. PETA RUBRIK -->
+<section class="page">
+  <h2>4. Peta rubrik Modul 5</h2>
+
+  <table>
+    <tr><th>Komponen</th><th>Bobot</th><th>Implementasi di KantekMu</th><th>Bukti</th></tr>
+    <tr>
+      <td>Library modul device</td><td>10%</td>
+      <td><code>expo-camera</code> untuk scan QR meja asli.</td>
+      <td><code>src/app/customer/scan-qr.tsx</code></td>
+    </tr>
+    <tr>
+      <td>Library device access lain</td><td>10%</td>
+      <td><code>expo-image-picker</code> untuk foto menu, foto warung, dan QRIS; kompres dengan <code>expo-image-manipulator</code>.</td>
+      <td><code>src/features/stalls/assets.ts</code>, <code>owner/(tabs)/profil.tsx</code></td>
+    </tr>
+    <tr>
+      <td>PDF 5–10 halaman alur logika</td><td>10%</td>
+      <td>Dokumen ini: arsitektur, alur customer/owner, keamanan, dan skrip demo.</td>
+      <td>File <code>docs/demo-akhir.html</code> → cetak PDF</td>
+    </tr>
+    <tr>
+      <td>Jawab pertanyaan + modifikasi live</td><td>30%</td>
+      <td>Arsitektur berlapis; aturan bisnis terpusat di <code>features</code> dan database.</td>
+      <td>Bagian 6 dokumen ini</td>
+    </tr>
+  </table>
+
+  <h3>Library pendukung (bagian dari fitur, bukan pengejar poin)</h3>
+  <table>
+    <tr><th>Library</th><th>Fitur yang bergantung padanya</th></tr>
+    <tr><td><code>expo-audio</code></td><td>Ding pesanan baru untuk owner.</td></tr>
+    <tr><td><code>expo-print</code>, <code>expo-sharing</code></td><td>PDF QR meja dan berbagi ke WhatsApp.</td></tr>
+    <tr><td><code>expo-brightness</code>, <code>expo-keep-awake</code></td><td>QR di layar HP tetap terang dan tidak tidur.</td></tr>
+    <tr><td><code>expo-secure-store</code></td><td>Sesi login, keranjang, dan meja per akun.</td></tr>
+  </table>
+
+  <h3>Bukti pengujian yang sudah dijalankan</h3>
+  <ul>
+    <li><code>npx tsc --noEmit</code> root dan backend: 0 error; <code>npx expo lint</code> bersih.</li>
+    <li><code>expo export</code> web dan Android berhasil (memastikan modul native tidak merusak bundle).</li>
+    <li>RPC menolak keranjang kosong dan menu nonaktif; dua warung menghasilkan dua order.</li>
+    <li>RLS diuji dengan dua owner dan dua customer: tidak ada kebocoran data lintas akun.</li>
+    <li>Storage: upload lintas folder ditolak; URL publik dapat diakses tanpa login.</li>
+    <li>Generator PDF: 10 halaman, 10 QR berbeda, ukuran wajar.</li>
+  </ul>
+
+  <div class="ok">
+    <b>Kalimat pembuka demo:</b> “KantekMu memakai tiga device access inti:
+    kamera untuk QR meja, galeri/kamera untuk aset warung, dan audio untuk
+    notifikasi pesanan. Semua data dan hak akses diatur Supabase dengan RLS.”
+  </div>
+  <div class="footer"><span>KantekMu — Modul 5</span><span>Halaman 5</span></div>
+</section>
+
+<!-- 6. SKRIP DEMO -->
+<section class="page">
+  <h2>5. Skrip demo lima menit</h2>
+  <p class="small">Siapkan dua perangkat: HP A sebagai customer, HP B sebagai owner. Pastikan keduanya login dan terhubung internet.</p>
+
+  <table class="timeline">
+    <tr><th>Waktu</th><th>Aksi</th><th>Yang dijelaskan</th></tr>
+    <tr>
+      <td>0:00–0:30</td>
+      <td>Buka aplikasi, tunjukkan halaman login.</td>
+      <td>Auth Supabase; role dibaca dari tabel <code>profiles</code>, bukan metadata.</td>
+    </tr>
+    <tr>
+      <td>0:30–1:15</td>
+      <td>Login customer → scan QR meja yang sudah dicetak.</td>
+      <td>Kamera asli, format QR kanonik, validasi kode ke database, nomor meja muncul di dashboard.</td>
+    </tr>
+    <tr>
+      <td>1:15–2:00</td>
+      <td>Pilih menu dari dua warung → buka keranjang.</td>
+      <td>Keranjang lintas warung, foto menu, QRIS warung tampil, status pembayaran belum lunas.</td>
+    </tr>
+    <tr>
+      <td>2:00–2:30</td>
+      <td>Checkout.</td>
+      <td>RPC atomik: satu order per warung, harga dari database, payment <code>pending</code>.</td>
+    </tr>
+    <tr>
+      <td>2:30–3:15</td>
+      <td>Di HP owner, tunjukkan pesanan masuk dan bunyi ding.</td>
+      <td>Realtime + audio; pull-to-refresh sebagai fallback.</td>
+    </tr>
+    <tr>
+      <td>3:15–3:45</td>
+      <td>Owner ubah status item dan konfirmasi pembayaran.</td>
+      <td>RLS: hanya owner warung terkait yang boleh; customer langsung melihat status lunas.</td>
+    </tr>
+    <tr>
+      <td>3:45–4:20</td>
+      <td>Owner buka tab Profil → unggah/ganti QRIS dari galeri atau kamera.</td>
+      <td>Image picker, kompres, upload Storage, URL publik, hapus aset lama.</td>
+    </tr>
+    <tr>
+      <td>4:20–4:50</td>
+      <td>Owner buka QR Meja → buat PDF → share.</td>
+      <td>10 halaman A4, satu QR per halaman, brightness maksimum selama layar terbuka.</td>
+    </tr>
+    <tr>
+      <td>4:50–5:00</td>
+      <td>Customer tandai item diterima.</td>
+      <td>Konfirmasi per item, bukan per checkout.</td>
+    </tr>
+  </table>
+
+  <h3>Checklist sebelum masuk ruang demo</h3>
+  <ul>
+    <li>HP dan laptop terhubung internet; Expo Go versi SDK 58.</li>
+    <li>Akun owner dan customer sudah login di perangkat berbeda.</li>
+    <li>QR meja sudah dicetak atau ditampilkan dari HP ketiga.</li>
+    <li>Volume HP owner tidak nol; uji ding sekali.</li>
+    <li>Gambar QRIS dan foto warung sudah diunggah agar tidak ada layar kosong.</li>
+    <li>Siapkan screenshot cadangan jika jaringan kampus bermasalah.</li>
+  </ul>
+
+  <div class="note">
+    <b>Rencana cadangan:</b> jika realtime gagal, tarik layar owner untuk
+    refresh dan jelaskan bahwa realtime bukan satu-satunya jalur. Jika kamera
+    bermasalah, gunakan input kode manual yang disediakan layar scan.
+  </div>
+  <div class="footer"><span>KantekMu — Modul 5</span><span>Halaman 6</span></div>
+</section>
+
+<!-- 7. PERTANYAAN ASISTEN -->
+<section class="page">
+  <h2>6. Pertanyaan asistensi dan jawaban singkat</h2>
+
+  <p class="q">Kenapa memakai Supabase, bukan backend Express sendiri?</p>
+  <p class="a">Supabase memberi Auth, Postgres, Storage, dan Realtime dalam satu tempat, dengan RLS sebagai lapisan keamanan di database. Express tetap ada, tetapi hanya untuk migrasi, backup, health check, dan dokumentasi. Ini mengurangi permukaan bug dan mempercepat pengembangan.</p>
+
+  <p class="q">Bagaimana aplikasi tahu meja mana yang dipakai?</p>
+  <p class="a">QR berisi kode <code>KANTEKMU:TABLE:&lt;qr_identifier&gt;</code>. Aplikasi mem-parse kode lalu mencocokkannya ke tabel <code>tables</code>. Kode yang tidak ada di database ditolak. Nomor meja disimpan per akun di SecureStore.</p>
+
+  <p class="q">Kenapa satu meja bisa punya banyak pesanan?</p>
+  <p class="a">Satu meja bisa dipakai beberapa orang atau dipesan ulang. Karena itu tidak ada status “meja terisi”. Setiap checkout menjadi pesanan terpisah, dan item dikonfirmasi per item.</p>
+
+  <p class="q">Bagaimana mencegah customer mengubah harga?</p>
+  <p class="a">Client hanya mengirim <code>menu_item_id</code> dan jumlah. RPC <code>place_order</code> membaca harga dari tabel <code>menu_items</code> dan menghitung total di database. Harga kiriman client diabaikan.</p>
+
+  <p class="q">Bagaimana satu keranjang berisi dua warung?</p>
+  <p class="a">RPC mengelompokkan item berdasarkan <code>stall_id</code>, membuat satu baris <code>orders</code> per warung, lalu menyalin item dan membuat payment <code>pending</code> untuk masing-masing order. Semua dalam satu transaksi.</p>
+
+  <p class="q">Di mana role user disimpan? Bisa diakali?</p>
+  <p class="a">Di <code>public.profiles</code>, dengan RLS. <code>user_metadata</code> hanya dipakai saat pendaftaran; role final ditentukan trigger database. Mengubah metadata dari client tidak mengubah role efektif.</p>
+
+  <p class="q">Bagaimana owner hanya melihat pesanan warungnya?</p>
+  <p class="a">Policy RLS pada <code>orders</code>, <code>order_items</code>, dan <code>payments</code> memakai relasi ke <code>menu_items.stall_id</code> dan <code>stalls.owner_id</code>. Owner B tidak menerima event realtime maupun baris data warung A.</p>
+
+  <p class="q">Bagaimana QRIS dibayar dan dikonfirmasi?</p>
+  <p class="a">Owner mengunggah gambar QRIS statis miliknya. Customer memindai/melihat gambar itu, lalu membayar di aplikasi bank/e-wallet. Status tetap <code>pending</code> sampai owner mengonfirmasi lunas. Customer tidak punya izin menulis status pembayaran.</p>
+
+  <p class="q">Apa yang terjadi kalau gambar gagal diunggah?</p>
+  <p class="a">Upload dilakukan sebelum baris warung diperbarui. Jika upload gagal, path lama tidak berubah. Jika update baris berhasil, aset lama baru dihapus. Ada penanganan error dan pesan ke pengguna.</p>
+
+  <p class="q">Kenapa memakai expo-audio, bukan expo-notifications?</p>
+  <p class="a">Notifikasi push tidak berjalan di Expo Go Android dan menambah kompleksitas izin. Untuk demo, ding lokal saat aplikasi owner terbuka sudah cukup. Realtime tetap menjadi sumber datanya.</p>
+
+  <p class="q">Kalau diminta menambah fitur saat demo, di mana mengubahnya?</p>
+  <p class="a">Aturan data di <code>src/features/&lt;domain&gt;/api.ts</code>, state bersama di provider domain, dan tampilan di <code>src/app</code>. Contoh: menambah catatan per item cukup di form menu, tipe, dan pemetaan API — tanpa mengubah logika checkout karena RPC sudah menerima <code>notes</code>.</p>
+
+  <div class="footer"><span>KantekMu — Modul 5</span><span>Halaman 7</span></div>
+</section>
+
+<!-- 8. RISIKO & PENUTUP -->
+<section class="page">
+  <h2>7. Batasan, risiko, dan rencana lanjutan</h2>
+
+  <h3>Batasan yang diakui</h3>
+  <ul>
+    <li>QRIS bersifat statis: pembayaran tidak terverifikasi otomatis. Owner mengonfirmasi manual.</li>
+    <li>Realtime bergantung pada koneksi. Pull-to-refresh disediakan sebagai fallback.</li>
+    <li>Sebagian fitur native tidak tersedia di web (kamera, brightness, share PDF). Demo device access dilakukan di HP.</li>
+    <li>Belum ada fitur lupa password di aplikasi; reset dilakukan lewat dashboard Supabase.</li>
+  </ul>
+
+  <h3>Utang teknis yang sudah dicatat</h3>
+  <table>
+    <tr><th>Item</th><th>Status</th><th>Rencana</th></tr>
+    <tr><td>Password database pernah masuk riwayat git</td><td>Terbuka</td><td>Rotasi password di Supabase, lalu bersihkan riwayat repo.</td></tr>
+    <tr><td>Nama paket lama “projek”</td><td>Selesai</td><td>Sudah menjadi <code>kantekmu</code> di app.json dan package.</td></tr>
+    <tr><td>Route auth bernama file bebas</td><td>Selesai</td><td>Sudah dipindah ke grup <code>(auth)</code>.</td></tr>
+  </table>
+
+  <h3>Pengujian manual yang tersisa</h3>
+  <ul>
+    <li>Scan QR hasil cetak dengan kamera HP di kondisi cahaya ruangan.</li>
+    <li>Dialog share PDF ke WhatsApp dan hasil cetak 10 halaman.</li>
+    <li>Pemulihan brightness setelah keluar dari layar QR.</li>
+    <li>Bunyi ding saat mode senyap dan saat aplikasi di latar belakang.</li>
+    <li>Realtime lintas dua perangkat pada jaringan kampus.</li>
+  </ul>
+
+  <div class="ok">
+    <b>Penutup:</b> KantekMu menunjukkan device access yang terikat langsung
+    pada alur bisnis — kamera untuk identitas meja, galeri/kamera untuk aset
+    warung, audio untuk pesanan masuk — dengan keamanan data yang ditegakkan di
+    database, bukan hanya di tampilan.
+  </div>
+
+  <p class="small" style="margin-top: 8mm">
+    Dokumen ini dibuat dari kondisi kode pada branch
+    <code>feature/supabase-integration</code>. Rincian teknis dan log pengujian
+    ada di <code>implementation.md</code>.
+  </p>
+  <div class="footer"><span>KantekMu — Modul 5</span><span>Halaman 8</span></div>
+</section>
+
+</body>
+</html>
